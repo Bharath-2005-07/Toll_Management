@@ -371,7 +371,6 @@ This project is created for academic purposes (SEM-5 DBMS Project).
 
 For issues or questions:
 - GitHub Issues: https://github.com/TejaatExploring/Toll_Managment/issues
-- Email: [your-email@example.com]
 
 ---
 

@@ -219,8 +219,19 @@ BEGIN
     END IF;
 END$$
 
+
+-- TRIGGER 1: Vehicle plate number validation
+CREATE TRIGGER tr_ValidatePlateFormat
+BEFORE INSERT ON VEHICLE
+FOR EACH ROW
+BEGIN
+    IF NEW.plate_no NOT REGEXP '^[A-Z]{2}[0-9]{2}[A-Z]{2}[0-9]{4}$' THEN
+        SIGNAL SQLSTATE '45000'
+        SET MESSAGE_TEXT = 'Invalid plate number format. Expected format: XX-00-XX-0000';
+    END IF;
+END $$
 -- ---------
--- TRIGGER 1: Audit all fare changes
+-- TRIGGER 2: Audit all fare changes
 -- ---------
 CREATE TRIGGER tr_AuditFareChanges
 AFTER UPDATE ON FARE_RULES
@@ -234,7 +245,7 @@ BEGIN
 END$$
 
 -- ---------
--- TRIGGER 2: Validate fare amount before any transaction is inserted
+-- TRIGGER 3: Validate fare amount before any transaction is inserted
 -- ---------
 CREATE TRIGGER tr_ValidateFareOnInsert
 BEFORE INSERT ON TOLL_TRANSACTION
