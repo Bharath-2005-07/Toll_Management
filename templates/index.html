@@ -1,0 +1,127 @@
+{% extends 'layout.html' %}
+{% block title %}Live Toll Entry{% endblock %}
+
+{% block content %}
+<div class="row">
+  <div class="col-lg-8">
+    <div class="card">
+      <div class="card-header">Log Transaction (Pre-Paid)</div>
+      <div class="card-body">
+        <form method="POST" action="{{ url_for('index') }}">
+          <div class="row g-3">
+            <div class="col-md-4">
+              <label class="form-label">Vehicle Plate No</label>
+              <input type="text" name="plate_no" class="form-control" placeholder="e.g., KA01AB1234" required />
+            </div>
+            <div class="col-md-4">
+              <label class="form-label" for="type_id">Vehicle Type</label>
+              <select name="type_id" id="type_id" class="form-select" required>
+                <option value="">-- Select Type --</option>
+                {% for type in vehicle_types %}
+                  <option value="{{ type.type_id }}">{{ type.type_name }}</option>
+                {% endfor %}
+              </select>
+            </div>
+            <div class="col-md-4">
+              <label class="form-label">Start Plaza</label>
+              <select id="plazaSelect" class="form-select">
+                <option value="">-- Select Plaza --</option>
+                {% for p in plazas %}
+                  <option value="{{ p.plaza_id }}">{{ p.name }} ({{ p.location }})</option>
+                {% endfor %}
+              </select>
+              <div class="form-text">Optional: choose plaza to filter booths</div>
+            </div>
+            <div class="col-md-4">
+              <label class="form-label">Start Booth</label>
+              <select name="start_booth_id" id="start_booth_id" class="form-select" required>
+                <option value="">-- Select Booth --</option>
+                {% for b in booths %}
+                  <option value="{{ b.booth_id }}" data-plaza="{{ b.plaza_id }}">{{ b.plaza_name }} - Booth #{{ b.booth_no }}</option>
+                {% endfor %}
+              </select>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Destination Plaza</label>
+              <select name="destination_plaza_id" id="destination_plaza_id" class="form-select" required>
+                <option value="">-- Select Plaza --</option>
+                {% for p in plazas %}
+                  <option value="{{ p.plaza_id }}">{{ p.name }} ({{ p.location }})</option>
+                {% endfor %}
+              </select>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Payment Mode</label>
+              <select name="payment_mode" id="payment_mode" class="form-select" required>
+                {% for m in payment_modes %}
+                  <option value="{{ m }}">{{ m }}</option>
+                {% endfor %}
+              </select>
+              <!-- Price display elements -->
+              <div class="mt-2">
+                <small class="text-muted">Price: <span id="live_price_value" class="fw-bold text-primary">--</span></small>
+                <div id="live_price_message" class="form-text">Select vehicle type, start booth and destination plaza.</div>
+              </div>
+            </div>
+          </div>
+          <div class="mt-3">
+            <button class="btn btn-primary" type="submit">Log Transaction</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-4">
+    <div class="card mb-3">
+      <div class="card-header">Notes</div>
+      <div class="card-body small text-muted">
+        <ul class="mb-0">
+          <li>Fare is computed from start plaza to destination plaza based on vehicle type.</li>
+          <li>Ensure the vehicle is registered and FARE_RULES are configured.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  const plazaSelect = document.getElementById('plazaSelect');
+  const boothSelect = document.getElementById('start_booth_id');
+
+  function filterBoothsClient() {
+    const plazaId = plazaSelect.value;
+    const options = boothSelect.querySelectorAll('option');
+    options.forEach((opt) => {
+      if (!opt.value) return; // keep placeholder
+      const p = opt.getAttribute('data-plaza');
+      opt.hidden = (plazaId && p !== plazaId);
+    });
+    if (boothSelect.selectedOptions.length && boothSelect.selectedOptions[0].hidden) {
+      boothSelect.value = '';
+    }
+  }
+
+  plazaSelect && plazaSelect.addEventListener('change', () => {
+    const plazaId = plazaSelect.value;
+    if (!plazaId) { filterBoothsClient(); return; }
+    fetch(`{{ url_for('api_booths') }}?plaza_id=${plazaId}`)
+      .then(r => r.ok ? r.json() : Promise.reject())
+      .then(list => {
+        const placeholder = boothSelect.querySelector('option[value=""]');
+        boothSelect.innerHTML = '';
+        boothSelect.appendChild(placeholder.cloneNode(true));
+        list.forEach(b => {
+          const opt = document.createElement('option');
+          opt.value = b.booth_id;
+          opt.textContent = `Booth #${b.booth_no}`;
+          opt.setAttribute('data-plaza', plazaId);
+          boothSelect.appendChild(opt);
+        });
+      })
+      .catch(() => filterBoothsClient());
+  });
+</script>
+<script src="{{ url_for('static', filename='js/fare_display.js') }}"></script>
+{% endblock %}

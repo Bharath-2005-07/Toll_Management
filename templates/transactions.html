@@ -1,0 +1,126 @@
+{% extends 'layout.html' %}
+{% block title %}Transactions{% endblock %}
+
+{% block content %}
+<div class="card mb-3">
+  <div class="card-header">Filters (Start plaza/booth)</div>
+  <div class="card-body">
+    <form method="GET" action="{{ url_for('transactions') }}" class="row g-3">
+      <div class="col-md-2">
+        <label class="form-label">Plate No</label>
+        <input type="text" name="plate_no" value="{{ request.args.get('plate_no','') }}" class="form-control" />
+      </div>
+      <div class="col-md-2">
+        <label class="form-label">Payment</label>
+        <select name="payment_mode" class="form-select">
+          <option value="">All</option>
+          {% for m in payment_modes %}
+            <option value="{{ m }}" {% if request.args.get('payment_mode') == m %}selected{% endif %}>{{ m }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-md-2">
+        <label class="form-label">Vehicle Type</label>
+        <select name="type_id" class="form-select">
+          <option value="">All</option>
+          {% for t in vehicle_types %}
+            <option value="{{ t.type_id }}" {% if request.args.get('type_id') == (t.type_id|string) %}selected{% endif %}>{{ t.type_name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-md-3">
+        <label class="form-label">Start Plaza</label>
+        <select name="plaza_id" id="plazaSelect" class="form-select">
+          <option value="">All</option>
+          {% for p in plazas %}
+            <option value="{{ p.plaza_id }}" {% if request.args.get('plaza_id') == (p.plaza_id|string) %}selected{% endif %}>{{ p.name }} ({{ p.location }})</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-md-3">
+        <label class="form-label">Start Booth</label>
+        <select name="booth_id" id="boothSelect" class="form-select">
+          <option value="">All</option>
+          {% for b in booths %}
+            <option value="{{ b.booth_id }}" data-plaza="{{ b.plaza_id }}" {% if request.args.get('booth_id') == (b.booth_id|string) %}selected{% endif %}>{{ b.plaza_name }} - #{{ b.booth_no }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-md-3">
+        <label class="form-label">From</label>
+        <input type="date" name="date_from" value="{{ request.args.get('date_from','') }}" class="form-control" />
+      </div>
+      <div class="col-md-3">
+        <label class="form-label">To</label>
+        <input type="date" name="date_to" value="{{ request.args.get('date_to','') }}" class="form-control" />
+      </div>
+      <div class="col-12">
+        <button class="btn btn-primary">Apply</button>
+        <a class="btn btn-outline-secondary" href="{{ url_for('transactions') }}">Reset</a>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-header d-flex justify-content-between align-items-center">
+    <span>Transactions</span>
+    <small class="text-muted">Total: {{ transactions|length }}</small>
+  </div>
+  <div class="card-body p-0">
+    <div class="table-responsive">
+      <table class="table table-striped table-hover align-middle mb-0">
+        <thead class="table-light">
+          <tr>
+            <th>#</th>
+            <th>Time</th>
+            <th>Plate</th>
+            <th>Type</th>
+            <th>Start</th>
+            <th>Destination Plaza</th>
+            <th>Payment</th>
+            <th class="text-end">Fare</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for t in transactions %}
+            <tr>
+              <td>{{ t.ticket_id }}</td>
+              <td>{{ t.entry_time }}</td>
+              <td><code>{{ t.plate_no }}</code></td>
+              <td>{{ t.type_name }}</td>
+              <td>{{ t.start_plaza_name }} / #{{ t.start_booth_no }}</td>
+              <td>{{ t.dest_plaza_name }}</td>
+              <td>{{ t.payment_mode }}</td>
+              <td class="text-end">₹ {{ '%.2f'|format(t.fare_amount) }}</td>
+            </tr>
+          {% endfor %}
+          {% if transactions|length == 0 %}
+            <tr><td colspan="8" class="text-center text-muted">No transactions found.</td></tr>
+          {% endif %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  const plazaSelect = document.getElementById('plazaSelect');
+  const boothSelect = document.getElementById('boothSelect');
+  function filterBooths() {
+    const plazaId = plazaSelect.value;
+    [...boothSelect.options].forEach(opt => {
+      if (!opt.value) return;
+      const p = opt.getAttribute('data-plaza');
+      opt.hidden = (plazaId && p !== plazaId);
+    });
+    if (boothSelect.selectedOptions.length && boothSelect.selectedOptions[0].hidden) {
+      boothSelect.value = '';
+    }
+  }
+  plazaSelect && plazaSelect.addEventListener('change', filterBooths);
+  filterBooths();
+</script>
+{% endblock %}

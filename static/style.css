@@ -1,0 +1,301 @@
+/* Optional custom styles */
+.table code { color: #0d6efd; }
+.card-header { font-weight: 600; }
+.form-text { font-size: 0.8rem; }
+
+/* New: visual affordances for buttons and nav links */
+
+/* apply to native buttons and common Bootstrap-like classes */
+button,
+.btn,
+input[type="button"],
+input[type="submit"],
+.nav-link,
+a.btn {
+	/* smooth transitions for hover/focus/active states */
+	transition: transform 0.12s ease, box-shadow 0.12s ease, background-color 0.12s ease, color 0.12s ease, text-decoration-color 0.12s ease;
+	cursor: pointer;
+}
+
+/* Hover: subtle lift and shadow to show where pointer is */
+button:hover,
+.btn:hover,
+input[type="button"]:hover,
+input[type="submit"]:hover,
+.nav-link:hover,
+a.btn:hover {
+	transform: translateY(-3px);
+	box-shadow: 0 8px 20px rgba(13,110,253,0.12); /* uses Bootstrap primary-ish color */
+}
+
+/* Active: pressed state should drop back slightly */
+button:active,
+.btn:active,
+input[type="button"]:active,
+input[type="submit"]:active,
+.nav-link:active,
+a.btn:active {
+	transform: translateY(-1px);
+	box-shadow: 0 4px 10px rgba(13,110,253,0.10);
+}
+
+/* Strong persistent visual while the element has focus (remains until another element receives focus) */
+button:focus,
+.btn:focus,
+input[type="button"]:focus,
+input[type="submit"]:focus,
+.nav-link:focus,
+a.btn:focus {
+	outline: none;
+	background-color: var(--primary); /* solid primary while focused */
+	color: #fff;
+	box-shadow: 0 10px 26px rgba(13,110,253,0.18);
+	transform: translateY(-2px);
+	text-decoration: none; /* remove underline for solid look */
+}
+
+/* Keep keyboard users' visible ring but still show the solid background */
+button:focus-visible,
+.btn:focus-visible,
+.nav-link:focus-visible,
+a.btn:focus-visible {
+	outline: 3px solid rgba(255,255,255,0.18); /* subtle white outline over primary bg */
+	outline-offset: 2px;
+	background-color: var(--primary);
+	color: #fff;
+	box-shadow: 0 10px 26px rgba(13,110,253,0.18);
+}
+
+/* Use :focus-visible when supported to avoid showing ring on mouse click */
+button:focus-visible,
+.btn:focus-visible,
+.nav-link:focus-visible,
+a.btn:focus-visible {
+	outline: 3px solid rgba(13,110,253,0.18);
+	outline-offset: 2px;
+}
+
+/* Active/current navigation/button state (persisted) */
+.nav-link.active,
+.nav-link[aria-current="page"],
+.btn.active,
+a.btn.active {
+	background-color: #0d6efd;
+	color: #fff;
+	box-shadow: 0 10px 26px rgba(13,110,253,0.18);
+	transform: translateY(-2px);
+}
+
+/* Ensure dropdown items and other interactive items get the indicator */
+.dropdown-item:hover,
+.dropdown-item:focus {
+	transform: translateY(-2px);
+	box-shadow: 0 8px 20px rgba(13,110,253,0.10);
+}
+
+/* When a button/link is tapped (active) or focused, show a clear background and underline */
+button:active,
+.btn:active,
+input[type="button"]:active,
+input[type="submit"]:active,
+.nav-link:active,
+a.btn:active,
+button:focus,
+.btn:focus,
+input[type="button"]:focus,
+input[type="submit"]:focus,
+.nav-link:focus,
+a.btn:focus,
+button:focus-visible,
+.btn:focus-visible,
+.nav-link:focus-visible,
+a.btn:focus-visible {
+	/* subtle background to indicate the active/focus area */
+	background-color: rgba(13,110,253,0.10);
+	/* underline for clear indication */
+	text-decoration: underline;
+	text-decoration-thickness: 2px;
+	text-underline-offset: 4px;
+	/* keep existing focus visuals */
+	box-shadow: 0 0 0 4px rgba(13,110,253,0.12), 0 6px 18px rgba(13,110,253,0.06);
+}
+
+/* Persistent "working" state: apply when JS adds .working or when aria-pressed is true */
+button.working,
+.btn.working,
+a.btn.working,
+.nav-link.working,
+button[aria-pressed="true"],
+.btn[aria-pressed="true"],
+.nav-link[aria-pressed="true"] {
+	background-color: rgba(13,110,253,0.14);
+	color: #0d6efd;
+	text-decoration: underline;
+	text-decoration-thickness: 2px;
+	text-underline-offset: 4px;
+	box-shadow: 0 8px 22px rgba(13,110,253,0.12);
+	transform: translateY(-2px);
+}
+
+/* Theme variables (used by the new rules) */
+:root {
+	--primary: #0d6efd;
+	--primary-opaque: rgba(13,110,253,0.14);
+	--primary-opaque-strong: rgba(13,110,253,0.22);
+}
+
+/* When a container represents the current/active section,
+   use this class on the section wrapper (e.g. <section class="in-section">)
+   so all descendant buttons/links get a persistent background/underline. */
+.in-section .btn,
+.in-section .nav-link,
+.section-current .btn,
+.section-current .nav-link {
+	background-color: var(--primary-opaque);
+	color: var(--primary);
+	text-decoration: underline;
+	text-decoration-thickness: 2px;
+	text-underline-offset: 4px;
+	box-shadow: 0 8px 22px rgba(13,110,253,0.12);
+	transform: translateY(-1px);
+}
+
+/* A stronger persisted state for a button that is actively the selected control */
+.btn.section-active,
+.nav-link.section-active,
+.btn[aria-pressed="true"].section-active {
+	background-color: var(--primary);
+	color: #fff;
+	text-decoration: none; /* solid button looks cleaner without underline */
+	box-shadow: 0 12px 28px var(--primary-opaque-strong);
+	transform: translateY(-2px);
+}
+
+/* Keep transitions smooth for these new background/underline changes */
+.in-section .btn,
+.in-section .nav-link,
+.section-current .btn,
+.section-current .nav-link,
+.btn.section-active,
+.nav-link.section-active {
+	transition: background-color 0.12s ease, color 0.12s ease, box-shadow 0.12s ease, transform 0.12s ease, text-decoration-color 0.12s ease;
+}
+
+/* ISSUE: These classes are no longer used after removing auto_fare.js */
+/* Can be deleted to reduce file size: */
+
+.payment-mode-with-fare { display: flex; flex-direction: column; gap: 0.4rem; }
+.payment-mode-with-fare .pm-inline { display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap; }
+.pm-inline .live-fare-label { font-weight: 600; color: #495057; }
+.pm-inline .live-fare-value { min-width: 72px; font-weight: 700; color: var(--primary); }
+.payment-mode-with-fare .live-fare-message {
+	font-size: 0.86rem; padding: 0.45rem 0.65rem; border: 1px solid #e9ecef;
+	border-radius: 0.35rem; background:#f8f9fa; color:#6c757d;
+}
+
+/* states */
+.payment-mode-with-fare.loading .live-fare-value { opacity: .6; }
+.payment-mode-with-fare.not-found .live-fare-value { color:#dc3545; }
+.payment-mode-with-fare.not-found .live-fare-message { color:#dc3545; background:#fff5f5; border-color:#f3c2c2; }
+.payment-mode-with-fare.error .live-fare-value { color:#fd7e14; }
+.payment-mode-with-fare.error .live-fare-message { color:#fd7e14; background:#fff3e6; border-color:#ffc690; }
+
+/* Also these (from old price-display attempts): */
+.toll-price-display {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0.8rem 1.2rem;
+    margin-bottom: 1.25rem; /* Space above the button */
+    border: 2px dashed #ced4da;
+    border-radius: 0.5rem;
+    background-color: #f8f9fa;
+    transition: all 0.2s ease-in-out;
+}
+
+.toll-price-display .toll-price-title {
+    font-weight: 600;
+    color: #495057;
+    font-size: 1.1rem;
+}
+
+.toll-price-display .toll-price-value {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: #6c757d;
+}
+
+.toll-price-display.loading .toll-price-value { opacity: .6; }
+.toll-price-display.has-value { background-color:#e7f5ff; border-color:var(--primary); border-style:solid; }
+.toll-price-display.no-fare { background:#fff4f4; border-color:#dc3545; border-style:solid; }
+.toll-price-display.no-fare .toll-price-value { color:#dc3545; }
+.toll-price-display.error { background:#fff4e0; border-color:#fd7e14; }
+.toll-price-display.error .toll-price-value { color:#fd7e14; }
+
+.price-label-container {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0.8rem 1.2rem;
+    margin-top: 1rem;
+    margin-bottom: 1rem; /* Added this for spacing */
+    border: 2px dashed #ced4da; /* Dashed border to stand out */
+    border-radius: 0.5rem;
+    background-color: #f8f9fa;
+    transition: all 0.2s ease-in-out;
+}
+
+.price-label-container .price-label-title {
+    font-weight: 600;
+    color: #495057;
+    font-size: 1.1rem;
+}
+
+.price-label-container .price-value {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: #6c757d;
+}
+
+/* Style when a valid price is found */
+.price-label-container.has-value {
+    background-color: #e7f5ff;
+    border-style: solid; /* Solid border when price is found */
+    border-color: var(--primary);
+}
+
+.price-label-container.has-value .price-value {
+    color: var(--primary); /* Bootstrap primary blue */
+}
+
+/* FINAL STYLES FOR PRICE DISPLAY */
+.toll-price-display {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0.8rem 1.2rem;
+    margin-bottom: 1.25rem; /* Space above the button */
+    border: 2px dashed #ced4da;
+    border-radius: 0.5rem;
+    background-color: #f8f9fa;
+    transition: all 0.2s ease-in-out;
+}
+
+.toll-price-display .toll-price-title {
+    font-weight: 600;
+    color: #495057;
+    font-size: 1.1rem;
+}
+
+.toll-price-display .toll-price-value {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: #6c757d;
+}
+
+.toll-price-display.loading .toll-price-value { opacity: .6; }
+.toll-price-display.has-value { background-color:#e7f5ff; border-color:var(--primary); border-style:solid; }
+.toll-price-display.no-fare { background:#fff4f4; border-color:#dc3545; border-style:solid; }
+.toll-price-display.no-fare .toll-price-value { color:#dc3545; }
+.toll-price-display.error { background:#fff4e0; border-color:#fd7e14; }
+.toll-price-display.error .toll-price-value { color:#fd7e14; }

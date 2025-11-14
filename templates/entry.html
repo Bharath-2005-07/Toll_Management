@@ -1,0 +1,9 @@
+{% extends 'layout.html' %}
+{% block title %}Deprecated Page{% endblock %}
+
+{% block content %}
+<div class="alert alert-warning">
+  This page is deprecated. Please use the <a href="{{ url_for('index') }}">Live Toll Entry</a> page.
+  You can safely remove this file from the project.
+</div>
+{% endblock %}

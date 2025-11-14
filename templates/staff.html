@@ -1,0 +1,101 @@
+{% extends 'layout.html' %}
+{% block title %}Staff{% endblock %}
+
+{% block content %}
+<div class="row">
+  <div class="col-lg-4">
+    <div class="card mb-3">
+      <div class="card-header">Add Staff</div>
+      <div class="card-body">
+        <form method="POST" action="{{ url_for('staff') }}">
+          <div class="mb-3">
+            <label class="form-label">Name</label>
+            <input type="text" name="name" class="form-control" required />
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Role</label>
+            <input type="text" name="role" class="form-control" placeholder="e.g., Cashier, Supervisor" required />
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Phone</label>
+            <input type="text" name="phone" class="form-control" />
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Assign Booth</label>
+            <select name="booth_id" class="form-select">
+              <option value="">-- None --</option>
+              {% for b in booths %}
+                <option value="{{ b.booth_id }}">{{ b.plaza_name }} - Booth #{{ b.booth_no }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <button class="btn btn-primary" type="submit">Add</button>
+        </form>
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-8">
+    <div class="card">
+      <div class="card-header d-flex justify-content-between align-items-center">
+        <span>Staff</span>
+        <small class="text-muted">Total: {{ staff|length }}</small>
+      </div>
+      <div class="card-body p-0">
+        <div class="table-responsive">
+          <table class="table table-striped table-hover align-middle mb-0">
+            <thead class="table-light">
+              <tr>
+                <th style="width: 10%">ID</th>
+                <th style="width: 25%">Name</th>
+                <th style="width: 20%">Role</th>
+                <th style="width: 20%">Phone</th>
+                <th style="width: 15%">Booth</th>
+                <th style="width: 10%" class="text-end">Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for s in staff %}
+                <tr>
+                  <td>{{ s.staff_id }}</td>
+                  <td colspan="4">
+                    <form class="row g-2" method="POST" action="{{ url_for('staff_update', staff_id=s.staff_id) }}">
+                      <div class="col-md-3">
+                        <input name="name" class="form-control form-control-sm" value="{{ s.name }}" />
+                      </div>
+                      <div class="col-md-3">
+                        <input name="role" class="form-control form-control-sm" value="{{ s.role }}" />
+                      </div>
+                      <div class="col-md-3">
+                        <input name="phone" class="form-control form-control-sm" value="{{ s.phone or '' }}" />
+                      </div>
+                      <div class="col-md-3">
+                        <select name="booth_id" class="form-select form-select-sm">
+                          <option value="">-- None --</option>
+                          {% for b in booths %}
+                            <option value="{{ b.booth_id }}" {% if b.booth_id == s.booth_id %}selected{% endif %}>{{ b.plaza_name }} - #{{ b.booth_no }}</option>
+                          {% endfor %}
+                        </select>
+                      </div>
+                      <div class="col-12 mt-2">
+                        <button class="btn btn-sm btn-outline-primary" type="submit">Save</button>
+                      </div>
+                    </form>
+                  </td>
+                  <td class="text-end">
+                    <form method="POST" action="{{ url_for('staff_delete', staff_id=s.staff_id) }}" onsubmit="return confirm('Delete staff {{ s.name }}?');" class="d-inline">
+                      <button class="btn btn-sm btn-outline-danger" type="submit">Delete</button>
+                    </form>
+                  </td>
+                </tr>
+              {% endfor %}
+              {% if staff|length == 0 %}
+                <tr><td colspan="6" class="text-center text-muted">No staff found.</td></tr>
+              {% endif %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
