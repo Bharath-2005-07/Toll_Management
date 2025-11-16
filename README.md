@@ -31,8 +31,8 @@ A comprehensive web-based toll plaza management system built with Flask and MySQ
 
 ### 1. Clone the Repository
 ```bash
-git clone https://github.com/TejaatExploring/Toll_Managment.git
-cd Toll_Managment
+git clone https://github.com/Bharath-2005-07/Toll_Management.git
+cd Toll_Management
 ```
 
 ### 2. Create Virtual Environment
@@ -370,8 +370,8 @@ This project is created for academic purposes (SEM-5 DBMS Project).
 ## 📞 Support
 
 For issues or questions:
-- GitHub Issues: https://github.com/TejaatExploring/Toll_Managment/issues
+- GitHub Issues: https://github.com/Bharath-2005-07/Toll_Management/issues
 
 ---
 
-**Repository**: [https://github.com/TejaatExploring/Toll_Managment](https://github.com/TejaatExploring/Toll_Managment)
+**Repository**: [https://github.com/Bharath-2005-07/Toll_Management](https://github.com/Bharath-2005-07/Toll_Management)
